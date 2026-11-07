@@ -1,0 +1,18 @@
+name: SnowballDamage
+version: '${version}'
+main: com.anonybrave.snowballdamage.SnowballDamagePlugin
+description: Makes snowballs deal damage (and optional slowness) to entities they hit.
+author: anonybrave
+api-version: '26.2'
+folia-supported: true
+
+commands:
+  snowball:
+    description: Manage SnowballDamage settings.
+    usage: /snowball <reload|damage <amount>>
+    aliases: [snow]
+
+permissions:
+  snowballdamage.admin:
+    description: Allows use of /snowball reload and /snowball damage.
+    default: op

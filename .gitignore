@@ -1,0 +1,24 @@
+# Gradle / build output
+.gradle/
+build/
+run/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and crash dumps
+*.log
+hs_err_pid*
+
+# Local staging files (release notes, scratch)
+.release-notes.md

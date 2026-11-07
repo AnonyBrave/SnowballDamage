@@ -1,0 +1,21 @@
+# SnowballDamage configuration
+
+# Damage dealt when a snowball hits an entity (2.0 = 1 heart).
+damage: 2.0
+
+# Extra knockback strength applied to the victim (0 = vanilla snowball push only).
+knockback: 0.0
+
+# Entity types fully exempt from snowball hits (no damage, knockback, or slowness).
+# Examples: SNOW_GOLEM, IRON_GOLEM, VILLAGER, PLAYER. Unknown names are ignored.
+exempt-entities:
+  - SNOW_GOLEM
+  - IRON_GOLEM
+
+# Apply Slowness to entities hit by snowballs.
+slowness:
+  enabled: true
+  # 0 = Slowness I, 1 = Slowness II, and so on.
+  amplifier: 0
+  # Duration in seconds.
+  duration: 3
