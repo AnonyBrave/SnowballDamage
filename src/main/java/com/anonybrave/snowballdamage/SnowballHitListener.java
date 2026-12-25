@@ -65,8 +65,12 @@ public final class SnowballHitListener implements Listener {
         if (knockback > 0.0) {
             Vector velocity = snowball.getVelocity();
             if (velocity.lengthSquared() > 1.0E-6) {
-                Vector direction = velocity.clone().normalize().setY(Math.max(velocity.getY() / velocity.length(), 0.1));
-                target.setVelocity(direction.multiply(knockback));
+                // Keep the flight direction but never push straight down: clamp the
+                // vertical component, then re-normalize so the push length is always
+                // exactly `knockback`, whatever the snowball's angle was.
+                Vector direction = velocity.clone().normalize();
+                direction.setY(Math.max(direction.getY(), 0.1));
+                target.setVelocity(direction.normalize().multiply(knockback));
             }
         }
 
@@ -75,7 +79,7 @@ public final class SnowballHitListener implements Listener {
                     PotionEffectType.SLOWNESS,
                     plugin.getSlownessDurationSeconds() * 20,
                     plugin.getSlownessAmplifier(),
-                    true,  // ambient
+                    false, // ambient: one-shot effect applied directly, not maintained by a source
                     false, // particles
                     true)); // show icon
         }

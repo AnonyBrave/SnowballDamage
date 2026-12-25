@@ -3,7 +3,7 @@
 A small **Paper-only** plugin that makes thrown snowballs deal damage, plus
 optional knockback and Slowness, to the living entities they hit.
 
-**Download:** [snowball-damage-1.0.0.jar](https://github.com/AnonyBrave/SnowballDamage/releases/latest/download/snowball-damage-1.0.0.jar) → put it in `plugins/`. All releases: [releases page](https://github.com/AnonyBrave/SnowballDamage/releases).
+**Download:** [latest release](https://github.com/AnonyBrave/SnowballDamage/releases/latest) → under *Assets*, grab `snowball-damage-*.jar` and put it in your server's `plugins/` folder.
 
 > [!WARNING]
 > **This project is vibe-coded.** It was written by an AI coding assistant, not a
@@ -23,6 +23,38 @@ the `api-version: '26.2'` check in `plugin.yml` are Paper features. Plain
 Spigot/Bukkit servers refuse the plugin at startup; Paper forks usually work, as
 long as they expose a Paper 26.2 API. It is not built for Sponge, Fabric, Neo, or
 Forge. Newer Minecraft versions may need a rebuild against their `paper-api`.
+Folia — Paper's regionalised fork — is explicitly covered: see [Folia](#folia).
+
+## Folia
+
+Folia is supported: `plugin.yml` declares `folia-supported: true`, and the
+plugin was functionally tested on **Folia 26.2-7 (Minecraft 26.2)** using an
+instrumented build that logged every `ProjectileHitEvent` and every handler
+step. Verified on that build:
+
+- Loads, enables, reloads and disables cleanly; `/snowball` commands and
+  `config.yml` persistence work.
+- `ProjectileHitEvent` fires for snowball hits on entities *and* on blocks, and
+  the handler runs on a *Folia Region Scheduler Thread* — the plugin never
+  assumes the global main thread.
+- A snowball hit on a cow applied the configured damage, applied knockback as
+  a constant-length vector (length exactly `knockback`, minimal vertical
+  component) and applied Slowness (verified on the target).
+- A lethal hit (damage set to 30) killed the target; a hit on a snow golem was
+  fully skipped (exempt list honoured).
+- Zero plugin exceptions in any tested scenario.
+
+Caveats from the test rig (server quirks, not plugin behaviour):
+
+- Headless (console-only, no players) functional testing requires the test
+  chunks to be force-loaded (`forceload add ...`): entities in unloaded chunks
+  are inert and invisible to selectors, on Folia and Paper alike.
+- A few console commands differ from Paper (`execute if entity` from console
+  silently matches nothing, `execute if block` throws, `data get entity` is
+  unavailable). In-game behaviour is unaffected.
+- Snowballs crossing a **region boundary** mid-flight were not explicitly
+  tested; the handler only touches the hit entity from the event's own thread,
+  so no cross-thread access is introduced.
 
 ## Install (prebuilt jar)
 
@@ -52,9 +84,10 @@ toolchain if your machine has none. No other install is needed.
    ./gradlew clean build          # Windows: .\gradlew.bat clean build
    ```
 
-   A working build ends with `BUILD SUCCESSFUL` and writes the plugin jar to
-   `build/libs/snowball-damage-1.0.0.jar`. The version written into
-   `plugin.yml` comes from the project version, so nothing is edited by hand.
+    A working build ends with `BUILD SUCCESSFUL` and writes the plugin jar to
+    `build/libs/snowball-damage-<version>.jar` (currently `snowball-damage-1.0.1.jar`).
+    The version written into `plugin.yml` comes from the project version, so
+    nothing is edited by hand.
 
 3. **Install on a test server.** Copy that jar into `plugins/`, start Paper 26.2,
    check the enable line above, then throw a snowball at a mob: it loses one
@@ -63,8 +96,12 @@ toolchain if your machine has none. No other install is needed.
    snowball: the death message credits you, "X was snowballed by Y".
 
 4. **If Gradle fails,** run `./gradlew build --stacktrace` and open
-   `build/reports/problems/problems-report.html` for the problem report. The
-   `run/` folder is Git-ignored, so a scratch server can live there.
+    `build/reports/problems/problems-report.html` for the problem report. The
+    `run/` folder is Git-ignored, so a scratch server can live there.
+
+Pushes to `main` and tags matching `v*` are built by GitHub Actions
+(`.github/workflows/build.yml`); pushing a tag also publishes the release with
+the jar attached automatically.
 
 ## Commands
 
